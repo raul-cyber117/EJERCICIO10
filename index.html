@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <!-- Configuracion basica del documento para que el navegador interprete bien caracteres y tamanos. -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserva de Cine</title>
+
+    <!-- Fuentes externas para dar una identidad visual mas marcada al proyecto. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Hoja de estilos principal donde vive toda la presentacion visual. -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- Libreria para mostrar alertas modernas en lugar del alert nativo del navegador. -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Libreria para construir el boleto final en formato PDF desde JavaScript. -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Archivo JavaScript principal que controla toda la logica de la pagina. -->
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <!-- Fondo decorativo con animacion RGB que permanece activo tanto en tema claro como oscuro. -->
+    <div class="fondo-animado" aria-hidden="true">
+        <span class="burbuja burbuja-1"></span>
+        <span class="burbuja burbuja-2"></span>
+        <span class="burbuja burbuja-3"></span>
+        <span class="burbuja burbuja-4"></span>
+    </div>
+
+    <!-- Contenedor general que agrupa todo el contenido visible de la aplicacion. -->
+    <div class="aplicacion">
+        <!-- Encabezado principal con titulo, descripcion y boton para alternar el tema. -->
+        <header class="encabezado">
+            <div>
+                <p class="etiqueta-superior">Reserva interactiva de cine</p>
+                <h1>Cinema Q</h1>
+                <p class="descripcion-encabezado">
+                    Elige la pelicula, selecciona asientos, paga y genera tu boleto digital.
+                </p>
+            </div>
+
+            <!-- Boton que cambia entre modo claro y modo oscuro sin recargar la pagina. -->
+            <button id="botonTema" class="boton boton-secundario" type="button" aria-pressed="false">
+                Cambiar a modo oscuro
+            </button>
+        </header>
+
+        <!-- Cuadricula principal que distribuye el contenido en paneles. -->
+        <main class="paneles">
+            <!-- Panel donde se renderizan las peliculas disponibles. -->
+            <section class="panel panel-peliculas">
+                <div class="cabecera-panel">
+                    <div>
+                        <p class="subtitulo-panel">Cartelera</p>
+                        <h2>Peliculas disponibles</h2>
+                    </div>
+
+                    <!-- Indicador visual del tipo de cambio que se usa para convertir precios a dolares. -->
+                    <div id="tipoCambioInfo" class="tipo-cambio" aria-live="polite"></div>
+                </div>
+
+                <!-- Contenedor vacio que JavaScript llenara con tarjetas de peliculas. -->
+                <div id="listaPeliculas" class="lista-peliculas"></div>
+            </section>
+
+            <!-- Panel principal para mostrar el detalle de la pelicula y la seleccion de asientos. -->
+            <section class="panel panel-reserva">
+                <!-- Cabecera del detalle de la pelicula activa. -->
+                <div class="detalle-pelicula">
+                    <!-- Imagen del poster de la pelicula seleccionada. -->
+                    <img id="posterSeleccionado" class="poster-principal" src="" alt="Poster de la pelicula seleccionada">
+
+                    <!-- Informacion textual de la pelicula y sus horarios. -->
+                    <div class="detalle-contenido">
+                        <p class="subtitulo-panel">Funcion activa</p>
+                        <h2 id="tituloSeleccionado"></h2>
+                        <p id="descripcionSeleccionada" class="descripcion-pelicula"></p>
+
+                        <!-- Area donde aparecen los horarios disponibles de la pelicula elegida. -->
+                        <div>
+                            <h3>Horarios</h3>
+                            <div id="horariosPeliculas" class="horarios"></div>
+                        </div>
+
+                        <!-- Zona que muestra precio unitario en ambas monedas. -->
+                        <div class="precios">
+                            <div class="precio-card">
+                                <span>Precio en Quetzales</span>
+                                <strong id="precioQuetzales"></strong>
+                            </div>
+                            <div class="precio-card">
+                                <span>Precio en Dolares</span>
+                                <strong id="precioDolares"></strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Representacion visual de la pantalla del cine. -->
+                <div class="pantalla-cine">Pantalla</div>
+
+                <!-- Leyenda para explicar el significado de cada estado de asiento. -->
+                <div class="leyenda-asientos">
+                    <span><i class="muestra muestra-disponible"></i> Disponible</span>
+                    <span><i class="muestra muestra-seleccionado"></i> Seleccionado</span>
+                    <span><i class="muestra muestra-ocupado"></i> Ocupado</span>
+                </div>
+
+                <!-- Mapa visual de butacas que JavaScript construira dinamicamente. -->
+                <div id="mapaAsientos" class="mapa-asientos" aria-live="polite"></div>
+            </section>
+
+            <!-- Panel lateral con resumen, pago y boleto digital. -->
+            <aside class="panel panel-lateral">
+                <!-- Resumen en tiempo real de la reserva que se esta armando. -->
+                <section class="bloque-lateral">
+                    <div class="cabecera-panel">
+                        <div>
+                            <p class="subtitulo-panel">Resumen</p>
+                            <h2>Tu compra</h2>
+                        </div>
+                    </div>
+
+                    <div class="resumen-linea">
+                        <span>Pelicula</span>
+                        <strong id="resumenPelicula"></strong>
+                    </div>
+
+                    <div class="resumen-linea">
+                        <span>Horario</span>
+                        <strong id="resumenHorario"></strong>
+                    </div>
+
+                    <div class="resumen-linea">
+                        <span>Boletos</span>
+                        <strong id="resumenCantidad">0</strong>
+                    </div>
+
+                    <div class="resumen-asientos">
+                        <span>Asientos elegidos</span>
+                        <ul id="listaAsientosSeleccionados"></ul>
+                    </div>
+
+                    <div class="totales">
+                        <div class="resumen-linea">
+                            <span>Total en Quetzales</span>
+                            <strong id="totalQuetzales">Q0.00</strong>
+                        </div>
+
+                        <div class="resumen-linea">
+                            <span>Total en Dolares</span>
+                            <strong id="totalDolares">$0.00</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Formulario de la mini pasarela de pago. -->
+                <section class="bloque-lateral">
+                    <div class="cabecera-panel">
+                        <div>
+                            <p class="subtitulo-panel">Pago</p>
+                            <h2>Mini pasarela</h2>
+                        </div>
+                    </div>
+
+                    <!-- Formulario de ejemplo que simula un flujo de pago controlado por JavaScript. -->
+                    <form id="formularioPago" class="formulario-pago" novalidate>
+                        <label class="campo">
+                            <span>Nombre del cliente</span>
+                            <input id="nombreCliente" type="text" placeholder="Ejemplo: Raul Gomez" autocomplete="name">
+                        </label>
+
+                        <label class="campo">
+                            <span>Correo electronico</span>
+                            <input id="correoCliente" type="email" placeholder="correo@ejemplo.com" autocomplete="email">
+                        </label>
+
+                        <label class="campo">
+                            <span>Metodo de pago</span>
+                            <select id="metodoPago">
+                                <option value="">Selecciona un metodo</option>
+                                <option value="Tarjeta de credito">Tarjeta de credito</option>
+                                <option value="Tarjeta de debito">Tarjeta de debito</option>
+                                <option value="Tarjeta prepago">Tarjeta prepago</option>
+                            </select>
+                        </label>
+
+                        <div class="grid-campos">
+                            <label class="campo">
+                                <span>Numero de tarjeta</span>
+                                <input id="numeroTarjeta" type="text" inputmode="numeric" maxlength="19" placeholder="1234 5678 9012 3456" autocomplete="cc-number">
+                            </label>
+
+                            <label class="campo">
+                                <span>Vencimiento</span>
+                                <input id="vencimientoTarjeta" type="text" inputmode="numeric" maxlength="5" placeholder="MM/AA" autocomplete="cc-exp">
+                            </label>
+                        </div>
+
+                        <label class="campo">
+                            <span>Codigo de seguridad</span>
+                            <input id="codigoSeguridad" type="password" inputmode="numeric" maxlength="4" placeholder="123" autocomplete="cc-csc">
+                        </label>
+
+                        <label class="campo campo-check">
+                            <input id="aceptaPago" type="checkbox">
+                            <span>Acepto que este pago es una simulacion educativa.</span>
+                        </label>
+                    </form>
+
+                    <!-- Acciones principales de pago y cancelacion. -->
+                    <div class="acciones-laterales">
+                        <button id="botonCancelar" class="boton boton-secundario" type="button">
+                            Cancelar reserva
+                        </button>
+                        <button id="botonPagar" class="boton boton-primario" type="button">
+                            Pagar ahora
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Vista del ticket generado despues de confirmar la compra. -->
+                <section class="bloque-lateral">
+                    <div class="cabecera-panel">
+                        <div>
+                            <p class="subtitulo-panel">Boleto</p>
+                            <h2>Ticket digital</h2>
+                        </div>
+                    </div>
+
+                    <!-- Contenedor donde aparece el contenido del boleto una vez pagado. -->
+                    <div id="vistaBoleto" class="vista-boleto vista-boleto-vacia">
+                        Completa la reserva para generar tu boleto.
+                    </div>
+
+                    <!-- Boton que exporta el boleto actual a PDF usando jsPDF. -->
+                    <button id="botonPdf" class="boton boton-primario boton-pdf" type="button" disabled>
+                        Generar boleto en PDF
+                    </button>
+                </section>
+            </aside>
+        </main>
+    </div>
+</body>
+</html>
